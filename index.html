@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mi Primera App</title>
+</head>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #1e1f22;
+        color: white;
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    body.claro {
+        background-color: #f2f2f2;
+        color: #111;
+    }
+
+    h1 {
+        margin-bottom: 20px;
+    }
+
+    input {
+        padding: 10px;
+        width: 250px;
+        border-radius: 6px;
+        border: none;
+        margin-right: 10px;
+    }
+
+    button {
+        padding: 10px 15px;
+        border-radius: 6px;
+        border: none;
+        background-color: #5865F2;
+        color: white;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #4752c4;
+    }
+
+#chat {
+    list-style: none;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow-y: auto;
+
+}
+
+#inputArea {
+    display: flex;
+    padding: 15px;
+    background-color: #1e1f22;
+    position: sticky;
+    bottom: 0;
+}
+
+body.claro #inputArea {
+    background-color: #f2f2f2;
+}
+
+li {
+    margin: 8px 0;
+    padding: 10px 14px;
+    max-width: 60%;
+    border-radius: 18px;
+    width: fit-content;
+}
+
+.mio {
+    background-color: #5865F2;
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+}
+
+.otro {
+    background-color: #2f3136;
+    color: white;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+}
+
+.nombre {
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 4px;
+    opacity: 0.8;
+}
+
+.texto {
+    font-size: 14px;
+}
+</style>
+<body>
+    <h1>Mini Chat v0.3 💬</h1>
+    <button id="toggleTema">Cambiar modo</button>
+<input type="text" id="nombreUsuario" placeholder="Tu nombre" >
+
+<ul id="chat"></ul>
+
+<div id="inputArea">
+    <input type="text" id="mensajeInput" placeholder="Escribe un mensaje" onkeydown="detectarEnter(event)">
+    <button onclick="enviarMensaje()">Enviar</button>
+</div>
+
+<script>
+    let mensajes = [];
+
+    function respuestaBot(textoUsuario) {
+        
+        let respuesta = "";
+        
+        textoUsuario = textoUsuario.toLowerCase();
+
+        if (textoUsuario.includes("hola")) {
+            
+            let saludos = [
+                 "Holaaa 👋",
+                 "Qué ondaaa 🔥",
+                 "Buenas buenas 😌",
+                 "Hey hey 👀",
+                 "Llegaste con energía de protagonista ✨"
+            
+            ];
+            
+            respuesta = saludos[Math.floor(Math.random() * saludos.length)];
+
+        } else if (textoUsuario.includes("hola")) {
+            
+            let ahora = new Date();
+            respuesta = "son las " + ahora.getHours() + ":" + ahora.getMinutes();
+        } else if (textoUsuario.includes("anime")) {
+            respuesta = "¿Shonen, seinen o algo sad tipo final traumático? 👀";
+        } else {
+            respuesta = "No entendí eso, pero suena interesante 👀"
+        }
+            return respuesta;
+        
+    }
+
+function enviarMensaje() {
+    let texto = document.getElementById("mensajeInput").value;
+    let nombre = document.getElementById("nombreUsuario").value;
+
+    if (texto.trim() === "" || nombre.trim() === "") return;
+
+    let mensajeObjeto = {
+        nombre: nombre,
+        texto: texto
+    };
+
+    mensajes.push(mensajeObjeto);
+
+    setTimeout (function() {
+
+        let respuesta = respuestaBot(texto);
+
+        let mensajeBot = {
+            nombre: "MiniBot",
+            texto: respuesta
+        };
+
+        mensajes.push(mensajeBot);
+        localStorage.setItem("chatMensajes", JSON.stringify(mensajes));
+        mostrarMensajes();
+
+    }, 800);
+
+    localStorage.setItem("chatMensajes", JSON.stringify(mensajes));
+
+    mostrarMensajes();
+
+    document.getElementById("mensajeInput").value = "";
+}
+
+function detectarEnter(event) {
+    if (event.key === "Enter") {
+        enviarMensaje();
+    }
+}
+function mostrarMensajes () {
+    let chat = document.getElementById("chat");
+    chat.innerHTML = "";
+
+    let miNombre = document.getElementById("nombreUsuario").value;
+
+    mensajes.forEach(function(mensaje) {
+        let nuevoMensaje = document.createElement("li");
+
+        if (mensaje.nombre === miNombre) {
+            nuevoMensaje.className = "mio";
+        } else {
+            nuevoMensaje.className = "otro";
+        }
+
+        let nombreElemento = document.createElement("span");
+        nombreElemento.className = "nombre";
+        nombreElemento.innerText = mensaje.nombre + ": ";
+
+        let textoElemento = document.createElement("span");
+        textoElemento.innerText = mensaje.texto;
+        
+        nuevoMensaje.appendChild(nombreElemento);
+        nuevoMensaje.appendChild(textoElemento)
+
+        chat.appendChild(nuevoMensaje);
+    });
+
+    chat.scrollTo({
+        top: chat.scrollHeight,
+        behavior: "smooth"
+    });
+}
+
+window.onload = function() {
+    let mensajesGuardados = localStorage.getItem("chatMensajes");
+
+    if (mensajesGuardados) {
+        mensajes = JSON.parse(mensajesGuardados);
+        mostrarMensajes();
+    }
+
+    let nombreGuardado = localStorage.getItem("miNombre");
+
+    if (nombreGuardado) {
+        document.getElementById("nombreUsuario").value = nombreGuardado;
+    }
+
+    let temaGuardado = localStorage.getItem("tema");
+
+    if (temaGuardado === "claro") {
+        document.body.classList.add("claro");
+    }
+
+    let botonTema = document.getElementById("toggleTema");
+
+    botonTema.addEventListener("click", function() {
+        document.body.classList.toggle("claro");
+
+        if (document.body.classList.contains("claro")) {
+        localStorage.setItem("tema", "claro");
+    } else {
+        localStorage.setItem("tema", "oscuro");
+    }
+});
+
+};
+document.getElementById("nombreUsuario").addEventListener("input", function() {
+    localStorage.setItem("miNombre", this.value);
+});
+</script>
+</body>
+</html>
